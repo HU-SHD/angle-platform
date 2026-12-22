@@ -1,0 +1,17 @@
+# Angle Platform 示例 2：显式目录 / 文件清单
+# 适合从其他工具生成，或希望精确控制文件列表的场景。
+name: hello-service
+root: hello-service
+
+directories:
+  - src/main/java/com/example
+  - src/main/resources
+  - src/test/java/com/example
+
+files:
+  - pom.xml
+  - README.md
+  - .gitignore
+  - src/main/resources/application.yml
+  - src/main/java/com/example/HelloApplication.java
+  - src/test/java/com/example/HelloApplicationTest.java

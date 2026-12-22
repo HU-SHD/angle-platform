@@ -1,0 +1,21 @@
+# Angle Platform 示例 1：嵌套目录树
+# 直接把项目名放在顶层，内部用缩进描述层级。
+# 值留空即可；pom.xml / README.md 等会按扩展名识别为文件。
+angle-demo:
+  README.md:
+  .gitignore:
+  pom.xml:
+  src:
+    main:
+      java:
+        com/angle/demo/App.java:
+      resources:
+        application.yml:
+    test:
+      java:
+        com/angle/demo/AppTest.java:
+  docs:
+    architecture.md:
+  scripts:
+    start.sh:
+    stop.sh:
