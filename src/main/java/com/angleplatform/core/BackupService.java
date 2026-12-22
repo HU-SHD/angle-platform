@@ -57,8 +57,9 @@ public final class BackupService {
             throw new BackupException("备份目标不是目录：" + target);
         }
         Path sourceReal = source.toRealPath();
-        Path targetReal = Files.exists(target) ? target.toRealPath() : target;
-        if (targetReal.equals(sourceReal) || targetReal.startsWith(sourceReal)) {
+        Path targetReal = realPathFor(target);
+        if (targetReal.equals(sourceReal) || targetReal.startsWith(sourceReal)
+                || target.equals(source) || target.startsWith(source)) {
             throw new BackupException("备份目标不能是源项目本身或源项目内部目录");
         }
 
@@ -411,8 +412,28 @@ public final class BackupService {
         return absolute;
     }
 
-    private static String resolveSuffix(String raw, boolean appendTimestamp, LocalDateTime now) {
-        String suffix = raw == null ? "" : raw.trim();
+    private static Path realPathFor(Path path) throws IOException {
+        Path absolute = path.toAbsolutePath().normalize();
+        Path existing = absolute;
+        List<Path> missing = new ArrayList<>();
+        while (existing != null && !Files.exists(existing)) {
+            Path name = existing.getFileName();
+            if (name != null) {
+                missing.add(0, name);
+            }
+            existing = existing.getParent();
+        }
+        if (existing == null) {
+            return absolute;
+        }
+        Path real = existing.toRealPath();
+        for (Path part : missing) {
+            real = real.resolve(part);
+        }
+        return real.normalize();
+    }
+
+    private static String resolveSuffix(String raw, boolean appendTimestamp, LocalDateTime now) {        String suffix = raw == null ? "" : raw.trim();
         boolean hasDate = suffix.contains("${date}");
         boolean hasTime = suffix.contains("${time}");
         boolean hasDateTime = suffix.contains("${datetime}");
