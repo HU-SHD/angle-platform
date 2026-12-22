@@ -1,0 +1,61 @@
+name: Build portable app
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ "v*" ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Test
+        shell: pwsh
+        run: mvn -B test
+
+      - name: Build fat jar
+        shell: pwsh
+        run: mvn -B -DskipTests package
+
+      - name: Build portable app-image
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build/jpackage-input | Out-Null
+          Copy-Item target/angle-platform.jar build/jpackage-input/
+          jpackage --type app-image `
+            --name AnglePlatform `
+            --app-version 1.1.0 `
+            --vendor "Angle Platform" `
+            --description "项目目录扫描、YAML 空结构生成、格式转换、表格转换、备份与 Prompt 助手" `
+            --input build/jpackage-input `
+            --main-jar angle-platform.jar `
+            --main-class com.angleplatform.AnglePlatformApp `
+            --icon packaging/angle.ico `
+            --java-options "-Dfile.encoding=UTF-8" `
+            --add-modules java.desktop,java.logging,java.xml,java.naming,java.sql,jdk.charsets `
+            --dest dist
+          Compress-Archive -Path dist/AnglePlatform `
+            -DestinationPath dist/AnglePlatform-1.1.0-portable.zip `
+            -CompressionLevel Optimal
+
+      - name: Upload portable zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: AnglePlatform-1.1.0-portable
+          path: dist/AnglePlatform-1.1.0-portable.zip
+          if-no-files-found: error
